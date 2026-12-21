@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudCompress</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>☁️ CloudCompress</h1>
+    <p class="subtitle">Upload an image and get a compressed version by email.</p>
+
+    <form id="upload-form">
+      <label for="email">Your email</label>
+      <input type="email" id="email" placeholder="you@example.com" required>
+
+      <label for="file">Image (JPG, PNG or WebP, max 5 MB)</label>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" required>
+
+      <img id="preview" alt="Preview" hidden>
+      <button type="submit" id="submit-btn">Upload</button>
+    </form>
+
+    <p id="message" role="status"></p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
