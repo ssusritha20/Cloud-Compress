@@ -13,3 +13,4 @@ backend/uploads/
 *.csv
 .aws/
 *.zip
+pillow-layer/
