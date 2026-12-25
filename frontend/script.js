@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "";
 const MAX_SIZE = 5 * 1024 * 1024;
 
 const form = document.getElementById("upload-form");
