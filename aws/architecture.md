@@ -1,44 +1,36 @@
+# CloudCompress Architecture
 
-# CloudCompress – AWS Architecture
+## Overview
+CloudCompress is a web application that compresses an uploaded image
+and emails the user a temporary download link.
 
-## 1. Project Overview
-CloudCompress is an AWS-powered image compression platform. Users upload images, AWS processes and compresses them, and users receive an email with a secure download link.
+## Flow
+User → Web frontend → API Gateway → AWS Lambda → Amazon S3
+                                        ↓
+                            Amazon SES → Email with download link
 
-## 2. AWS Services
+1. The user selects an image on the website.
+2. The frontend sends the request to API Gateway.
+3. Lambda processes and compresses the image.
+4. Images are stored in Amazon S3.
+5. Amazon SES emails a temporary download link.
+6. The user downloads the compressed image before the link expires.
 
-| Service | Responsibility |
+## AWS Services
+| Service | Purpose |
 |---|---|
-| Amazon EC2 | Application hosting, if required |
-| Amazon VPC | Network configuration |
-| AWS IAM | Access and permissions |
-| Amazon S3 | Original and compressed image storage |
-| AWS Lambda | Automatic image compression |
-| Amazon API Gateway | Backend API endpoints |
-| Amazon DynamoDB | Image metadata and processing status |
-| Amazon SES | Email notifications |
-| Amazon CloudWatch | Logs and monitoring |
+| API Gateway | Connects the frontend to the backend |
+| Lambda | Compresses images and runs backend logic |
+| S3 | Stores images |
+| SES | Sends the download email |
+| IAM | Gives Lambda permission to use other services |
+| CloudWatch | Records Lambda logs |
 
-## 3. Application Workflow
+## Security
+- Downloads use a temporary link that expires.
+- The API URL is left blank in the current public frontend code.
 
-1. User selects and uploads an image.
-2. API Gateway handles the upload request.
-3. Backend generates a secure S3 upload URL.
-4. Original image is stored in S3.
-5. S3 triggers AWS Lambda.
-6. Lambda compresses the image.
-7. Compressed image is saved in S3.
-8. DynamoDB stores image details and status.
-9. Amazon SES sends an email with a secure download link.
-10. User downloads the compressed image.
-
-## 4. Security
-- Use IAM roles with least-privilege permissions.
-- Keep S3 buckets private.
-- Use temporary presigned URLs.
-- Protect application configuration and credentials.
-
-## 5. Monitoring
-Amazon CloudWatch will be used to monitor Lambda execution, logs and errors.
-
-## 6. Project Status
-Day 1 – Initial architecture documentation.
+## Test Result
+| Original | Compressed | Reduction |
+|---|---|---|
+| 44,309 bytes | 30,038 bytes | About 32% |
