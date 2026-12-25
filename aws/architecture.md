@@ -5,32 +5,23 @@ CloudCompress is a web application that compresses an uploaded image
 and emails the user a temporary download link.
 
 ## Flow
-User → Web frontend → API Gateway → AWS Lambda → Amazon S3
-                                        ↓
-                            Amazon SES → Email with download link
+User → Website (EC2 inside a VPC) → API Gateway → Lambda
+Lambda → S3 (images)
+Lambda → DynamoDB (image details)
+Lambda → SES → Email with download link
+Lambda → CloudWatch (logs)
 
-1. The user selects an image on the website.
-2. The frontend sends the request to API Gateway.
+1. The user opens the website hosted on EC2.
+2. The user uploads an image, and the request goes through API Gateway.
 3. Lambda processes and compresses the image.
-4. Images are stored in Amazon S3.
-5. Amazon SES emails a temporary download link.
-6. The user downloads the compressed image before the link expires.
+4. S3 stores the images.
+5. DynamoDB keeps a record of each image.
+6. SES emails a temporary download link.
+7. The user downloads the compressed image before the link expires.
 
 ## AWS Services
 | Service | Purpose |
 |---|---|
-| API Gateway | Connects the frontend to the backend |
-| Lambda | Compresses images and runs backend logic |
-| S3 | Stores images |
-| SES | Sends the download email |
-| IAM | Gives Lambda permission to use other services |
-| CloudWatch | Records Lambda logs |
-
-## Security
-- Downloads use a temporary link that expires.
-- The API URL is left blank in the current public frontend code.
-
-## Test Result
-| Original | Compressed | Reduction |
-|---|---|---|
-| 44,309 bytes | 30,038 bytes | About 32% |
+| EC2 | Hosts the website |
+| VPC | Provides the network for the EC2 instance |
+| IAM | Controls what
