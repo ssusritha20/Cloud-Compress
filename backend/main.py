@@ -63,3 +63,5 @@ async def upload_image(file: UploadFile = File(...), email: str = Form(...)):
         "size_bytes": len(data),
         "status": "uploaded",
     }
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
