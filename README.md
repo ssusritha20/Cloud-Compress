@@ -23,4 +23,4 @@ Set `API_URL` in `frontend/script.js` to your API Gateway URL
 before running the project.
 
 ## Documentation
-See `architecture.md` for details.
+See `aws/architecture.md` for details.
