@@ -1,11 +1,11 @@
-"""CloudCompress backend - Day 2: image upload API (runs locally)."""
+"""CloudCompress backend: validates an image and uploads it to S3."""
 import uuid
-from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import boto3
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="CloudCompress API", version="0.1.0")
+app = FastAPI(title="CloudCompress API", version="0.2.0")
 
 # Lets the frontend (a different port/origin) call this API.
 # "*" is fine for local development only; we will restrict it later.
@@ -16,9 +16,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Uploaded files are saved in backend/uploads (local stand-in for S3).
-UPLOAD_DIR = Path(__file__).parent / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
+# Uploading to this bucket triggers the Lambda compressor.
+UPLOAD_BUCKET = "cloudcompress-uploads-susritha"
+s3 = boto3.client("s3", region_name="ap-south-1")
 
 ALLOWED_TYPES = {
     "image/jpeg": ".jpg",
@@ -35,8 +35,8 @@ def health():
 
 
 @app.post("/upload")
-async def upload_image(file: UploadFile = File(...)):
-    """Accept an image, validate it, and save it with a unique name."""
+async def upload_image(file: UploadFile = File(...), email: str = Form(...)):
+    """Accept an image, validate it, and upload it to S3 with the user's email."""
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(status_code=400, detail="Only JPEG, PNG or WebP images are allowed.")
 
@@ -48,7 +48,13 @@ async def upload_image(file: UploadFile = File(...)):
 
     image_id = uuid.uuid4().hex
     saved_name = f"{image_id}{ALLOWED_TYPES[file.content_type]}"
-    (UPLOAD_DIR / saved_name).write_bytes(data)
+    s3.put_object(
+        Bucket=UPLOAD_BUCKET,
+        Key=saved_name,
+        Body=data,
+        ContentType=file.content_type,
+        Metadata={"email": email},
+    )
 
     return {
         "image_id": image_id,
