@@ -24,4 +24,20 @@ Lambda → CloudWatch (logs)
 |---|---|
 | EC2 | Hosts the website |
 | VPC | Provides the network for the EC2 instance |
-| IAM | Controls what
+| IAM | Controls what each service is allowed to do |
+| S3 | Stores images |
+| Lambda | Compresses images and runs backend logic |
+| API Gateway | Connects the website to Lambda |
+| DynamoDB | Stores image details |
+| SES | Sends the download email |
+| CloudWatch | Records Lambda logs |
+
+## Security
+- Downloads use a temporary link that expires.
+- The API URL is left blank in the public frontend code.
+- The demo website uses HTTP. HTTPS is a future improvement.
+
+## Test Result
+| Original | Compressed | Reduction |
+|---|---|---|
+| 44,309 bytes | 30,038 bytes | About 32% |
