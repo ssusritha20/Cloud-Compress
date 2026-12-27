@@ -1,7 +1,7 @@
 # CloudCompress
 
-An AWS-powered image compression web app. Upload an image, and a
-compressed version is sent to you as a temporary download link by email.
+An AWS-powered web application that compresses an uploaded image
+and emails the user a temporary download link.
 
 ## Features
 - Upload JPG, PNG or WebP images (max 5 MB)
@@ -13,10 +13,11 @@ EC2, VPC, IAM, S3, Lambda, API Gateway, DynamoDB, SES, CloudWatch
 
 ## How It Works
 1. The user uploads an image on the website (EC2).
-2. The request goes through API Gateway to Lambda.
-3. Lambda compresses the image, and S3 stores it.
-4. DynamoDB records the image details.
-5. SES emails the download link.
+2. The request goes through API Gateway to the backend on EC2.
+3. The backend saves the image in the uploads bucket (S3).
+4. S3 triggers Lambda, which compresses the image.
+5. The compressed image is saved in a second S3 bucket.
+6. The user receives a temporary download link by email.
 
 ## Setup Note
 Set `API_URL` in `frontend/script.js` to your API Gateway URL
